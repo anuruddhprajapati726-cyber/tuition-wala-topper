@@ -1,0 +1,16 @@
+# .NET build & IDE artifacts
+**/bin/
+**/obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Environment & secrets
+.env
+*.local
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
