@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuition Wala Topper | Mock Test + Online Classes</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- AUTH GATE (FIRST SCREEN) -->
+    <section id="auth-gate" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-top-row">
+                <div class="auth-brand">
+                    <span class="logo-badge">TWT</span>
+                    <div>
+                        <h2>Tuition Wala <strong>Topper</strong></h2>
+                        <p>Coaching Mock Test & Online Classes</p>
+                    </div>
+                </div>
+                <button type="button" class="theme-btn" onclick="toggleTheme()">
+                    <span class="theme-label">🌙 Dark</span>
+                </button>
+            </div>
+
+            <div class="role-tabs">
+                <button type="button" class="role-tab active" id="tab-student" onclick="switchAuthTab('student')">
+                    Student
+                </button>
+                <button type="button" class="role-tab" id="tab-admin" onclick="switchAuthTab('admin')">
+                    Admin (Teacher)
+                </button>
+            </div>
+
+            <!-- Student Login / Signup -->
+            <div id="student-auth-box">
+                <div class="sub-mode-switch">
+                    <button type="button" class="mode-pill active" id="mode-login" onclick="setStudentAuthMode('login')">Login</button>
+                    <button type="button" class="mode-pill" id="mode-signup" onclick="setStudentAuthMode('signup')">Signup</button>
+                </div>
+
+                <form id="student-auth-form" onsubmit="handleStudentAuth(event)">
+                    <div class="form-group" id="student-name-group">
+                        <label id="student-name-label">Student Name (Optional for Login, Required for Signup)</label>
+                        <input type="text" id="stu-auth-name" placeholder="e.g., Rahul Sharma">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number (10 Digits)</label>
+                        <input type="tel" id="stu-auth-mobile" placeholder="e.g., 9876543210" maxlength="15" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="stu-auth-password" placeholder="Enter password" required>
+                    </div>
+                    <p class="hint-text" id="student-auth-hint">Demo Student: Mobile <strong>9876543210</strong> / Password <strong>pass123</strong> (Ya naya Signup karke Admin se Approve karayein).</p>
+                    <p class="msg-box error hidden" id="student-auth-msg"></p>
+                    <button type="submit" class="btn btn-primary w-100" id="student-auth-submit">Student Login →</button>
+                </form>
+            </div>
+
+            <!-- Admin Login -->
+            <form id="admin-auth-form" class="hidden" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label>Admin Username</label>
+                    <input type="text" id="admin-auth-user" placeholder="admin" required>
+                </div>
+                <div class="form-group">
+                    <label>Admin Password</label>
+                    <input type="password" id="admin-auth-pass" placeholder="topper@123" required>
+                </div>
+                <p class="hint-text">Demo Admin: <strong>admin</strong> / <strong>topper@123</strong></p>
+                <p class="msg-box error hidden" id="admin-auth-msg"></p>
+                <button type="submit" class="btn btn-primary w-100">Login to Admin Panel →</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- MAIN APP SHELL -->
+    <div id="app-shell" class="hidden">
+        <nav class="navbar">
+            <div class="container nav-content">
+                <div class="logo" onclick="goHomeByRole()">
+                    <span class="logo-badge">TWT</span>
+                    <span class="logo-text">Tuition Wala <strong>Topper</strong></span>
+                </div>
+
+                <!-- Student Menu -->
+                <ul class="nav-links" id="student-nav">
+                    <li><a href="#" onclick="showStudentPage('home')" class="active" id="nav-stu-home">Home</a></li>
+                    <li><a href="#" onclick="showStudentPage('classes')" id="nav-stu-classes">Classes</a></li>
+                    <li><a href="#" onclick="showStudentPage('test')" id="nav-stu-test">Mock Test</a></li>
+                    <li><a href="#" onclick="showStudentPage('progress')" id="nav-stu-progress">My Progress</a></li>
+                </ul>
+
+                <!-- Admin Menu -->
+                <ul class="nav-links hidden" id="admin-nav">
+                    <li><a href="#" onclick="showAdminPage('dashboard')" class="active" id="nav-adm-dashboard">Dashboard</a></li>
+                    <li><a href="#" onclick="showAdminPage('upload-class')" id="nav-adm-upload-class">Upload Class</a></li>
+                    <li><a href="#" onclick="showAdminPage('create-test')" id="nav-adm-create-test">Create Mock Test</a></li>
+                    <li><a href="#" onclick="showAdminPage('students')" id="nav-adm-students">Manage Students</a></li>
+                    <li><a href="#" onclick="showAdminPage('results')" id="nav-adm-results">Results</a></li>
+                </ul>
+
+                <div class="nav-right">
+                    <button type="button" class="theme-btn" onclick="toggleTheme()">
+                        <span class="theme-label">🌙 Dark</span>
+                    </button>
+                    <span class="user-chip" id="session-chip"></span>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+                    <button type="button" class="menu-toggle" onclick="toggleMobileMenu()">☰</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ==================== STUDENT PAGES ==================== -->
+
+        <!-- 1. Student Home -->
+        <main id="page-stu-home" class="page-section">
+            <div class="container">
+                <div class="hero-card">
+                    <div>
+                        <span class="badge">Student Workspace</span>
+                        <h1>Mock Test + Online Classes - <span class="highlight">Sab Ek Jagah</span></h1>
+                        <p id="welcome-student-text">Aapki taiyari ab aur aasaan: Latest video classes, PDF notes, timed MCQ tests aur instant rank analysis.</p>
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-primary" onclick="showStudentPage('test')">Start Mock Test 🚀</button>
+                            <button type="button" class="btn btn-outline" onclick="showStudentPage('classes')">Watch Classes ▶️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-col mt-24">
+                    <div class="card">
+                        <div class="card-top">
+                            <span class="pill blue">LATEST CLASSES</span>
+                            <button type="button" class="btn-link" onclick="showStudentPage('classes')">View All →</button>
+                        </div>
+                        <div id="home-latest-classes" class="stack-list mt-12"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-top">
+                            <span class="pill red">UPCOMING MOCK TESTS</span>
+                            <button type="button" class="btn-link" onclick="showStudentPage('test')">Go to Tests →</button>
+                        </div>
+                        <div id="home-upcoming-tests" class="stack-list mt-12"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 2. Student Classes Page (Video + PDF Side by Side) -->
+        <main id="page-stu-classes" class="page-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Online Classes & Notes</h2>
+                    <div class="filter-bar" id="subject-filter-bar">
+                        <button type="button" class="filter-btn active" onclick="filterClasses('All', this)">All</button>
+                        <button type="button" class="filter-btn" onclick="filterClasses('Maths', this)">Maths</button>
+                        <button type="button" class="filter-btn" onclick="filterClasses('Science', this)">Science</button>
+                        <button type="button" class="filter-btn" onclick="filterClasses('English', this)">English</button>
+                        <button type="button" class="filter-btn" onclick="filterClasses('Hindi', this)">Hindi</button>
+                        <button type="button" class="filter-btn" onclick="filterClasses('SST', this)">SST</button>
+                    </div>
+                </div>
+
+                <div class="classes-side-grid">
+                    <!-- Video Player Box -->
+                    <div class="card">
+                        <div class="video-box" id="student-video-container"></div>
+                        <div class="mt-16">
+                            <span class="pill blue" id="active-cls-meta">Maths • Ch. 1</span>
+                            <h3 class="mt-8" id="active-cls-title">Select a Class</h3>
+                            <p class="muted mt-4" id="active-cls-date">Date: -</p>
+                        </div>
+                    </div>
+
+                    <!-- PDF Notes & Chapter Selector Box -->
+                    <div class="card">
+                        <h3>PDF Notes</h3>
+                        <p class="muted mt-8">Current chapter ke notes yahan se download/open karein:</p>
+                        <div class="pdf-preview-box mt-16">
+                            <div class="pdf-icon">📄</div>
+                            <div id="active-cls-pdf-label">No PDF attached</div>
+                            <a id="active-cls-pdf-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100 mt-12">
+                                Download PDF Notes
+                            </a>
+                        </div>
+
+                        <h3 class="mt-24">All Chapters</h3>
+                        <div id="student-chapter-list" class="stack-list mt-12"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. Student Mock Test + Result Page -->
+        <main id="page-stu-test" class="page-section">
+            <div class="container">
+                <!-- Test Selection View -->
+                <div id="test-selector-view">
+                    <div class="section-header">
+                        <h2>Available Mock Tests</h2>
+                    </div>
+                    <div id="available-tests-list" class="grid-cards"></div>
+                </div>
+
+                <!-- Active Test Runner View -->
+                <div id="test-runner-view" class="hidden">
+                    <div class="test-topbar">
+                        <div>
+                            <h2 id="runner-test-title">Mock Test</h2>
+                            <p id="runner-q-progress">Question 1 of 1</p>
+                        </div>
+                        <div class="timer-badge">
+                            <span>Time Left</span>
+                            <strong id="runner-timer">05:00</strong>
+                        </div>
+                    </div>
+
+                    <div class="test-layout">
+                        <!-- Question Card -->
+                        <div class="card">
+                            <div class="card-top">
+                                <span class="pill blue" id="runner-q-marks">Marks: 1</span>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="toggleMarkCurrentQuestion()">
+                                    🚩 Mark / Unmark
+                                </button>
+                            </div>
+
+                            <h3 class="mt-16" id="runner-q-text">Question</h3>
+
+                            <div class="options-grid mt-16" id="runner-options-box"></div>
+
+                            <div class="nav-buttons mt-24">
+                                <button type="button" class="btn btn-outline" id="prev-q-btn" onclick="prevQuestion()">← Previous</button>
+                                <button type="button" class="btn btn-outline" onclick="clearCurrentAnswer()">Clear Choice</button>
+                                <button type="button" class="btn btn-primary" id="next-q-btn" onclick="nextQuestion()">Next →</button>
+                            </div>
+                        </div>
+
+                        <!-- Question Palette Sidebar -->
+                        <div class="card">
+                            <h3>Question Palette</h3>
+                            <div class="palette-legend mt-12">
+                                <span><i class="dot attempted"></i> Attempted</span>
+                                <span><i class="dot marked"></i> Marked</span>
+                                <span><i class="dot unattempted"></i> Not Attempted</span>
+                            </div>
+                            <div class="palette-grid mt-16" id="question-palette"></div>
+                            <button type="button" class="btn btn-primary w-100 mt-24" onclick="confirmAndSubmitTest()">
+                                Submit Mock Test ✅
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result & Solutions View -->
+                <div id="test-result-view" class="hidden">
+                    <div class="result-summary-card">
+                        <span class="badge">Test Result & Rank</span>
+                        <h2 id="res-test-title" class="mt-8">Mock Test</h2>
+                        <div class="result-stats-row mt-20">
+                            <div class="mini-stat">
+                                <span>Score</span>
+                                <strong id="res-score">0 / 0</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Rank</span>
+                                <strong id="res-rank">#1</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Correct</span>
+                                <strong id="res-correct" class="text-ok">0</strong>
+                            </div>
+                            <div class="mini-stat">
+                                <span>Wrong</span>
+                                <strong id="res-wrong" class="text-err">0</strong>
+                            </div>
+                        </div>
+                        <div class="btn-row center mt-20">
+                            <button type="button" class="btn btn-primary" onclick="backToTestList()">More Mock Tests</button>
+                            <button type="button" class="btn btn-outline" onclick="showStudentPage('progress')">View My Progress</button>
+                        </div>
+                    </div>
+
+                    <h3 class="mt-24 mb-12">Question-Wise Answer Key & Easy Explanation</h3>
+                    <div id="res-solutions-list" class="stack-list"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 4. Student My Progress Page -->
+        <main id="page-stu-progress" class="page-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>My Progress & Attempted Tests</h2>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="loadStudentProgress()">Refresh</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>Tests Attempted</span>
+                        <h3 id="prog-total-attempts">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span>Best Rank</span>
+                        <h3 id="prog-best-rank">-</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span>Average Score</span>
+                        <h3 id="prog-avg-score">0%</h3>
+                    </div>
+                </div>
+
+                <div class="card mt-24">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Test Title</th>
+                                <th>Score</th>
+                                <th>Rank</th>
+                                <th>Date</th>
+                                <th>Solutions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-progress-table">
+                            <tr><td colspan="5">Loading progress...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== ADMIN PAGES ==================== -->
+
+        <!-- 1. Admin Dashboard -->
+        <main id="page-adm-dashboard" class="page-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Admin Dashboard</h2>
+                    <span class="status-pill" id="adm-api-status">● Connected</span>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span>Total Students</span>
+                        <h3 id="adm-stat-students">2145</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span>Total Tests</span>
+                        <h3 id="adm-stat-tests">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span>Total Classes</span>
+                        <h3 id="adm-stat-classes">0</h3>
+                    </div>
+                    <div class="stat-card">
+                        <span>Pending Approvals</span>
+                        <h3 id="adm-stat-pending">0</h3>
+                    </div>
+                </div>
+
+                <div class="btn-row mt-24">
+                    <button type="button" class="btn btn-primary" onclick="showAdminPage('upload-class')">+ Upload Class</button>
+                    <button type="button" class="btn btn-primary" onclick="showAdminPage('create-test')">+ Create Mock Test</button>
+                    <button type="button" class="btn btn-outline" onclick="showAdminPage('students')">Manage Students</button>
+                    <button type="button" class="btn btn-outline" onclick="showAdminPage('results')">View Results</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 2. Admin Upload Class -->
+        <main id="page-adm-upload-class" class="page-section">
+            <div class="container">
+                <h2>Upload Class (Video + PDF Notes)</h2>
+                <div class="card mt-16 max-700">
+                    <form id="upload-class-form" onsubmit="handleAdminUploadClass(event)">
+                        <div class="form-group">
+                            <label>Class Title</label>
+                            <input type="text" id="cls-title" placeholder="e.g., Real Numbers One Shot" required>
+                        </div>
+                        <div class="two-col">
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <select id="cls-subject" required>
+                                    <option value="Maths">Maths</option>
+                                    <option value="Science">Science</option>
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="SST">SST</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Chapter</label>
+                                <input type="text" id="cls-chapter" placeholder="e.g., Ch. 1" required>
+                            </div>
+                        </div>
+                        <div class="two-col">
+                            <div class="form-group">
+                                <label>Class Date</label>
+                                <input type="date" id="cls-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Video Source Type</label>
+                                <select id="cls-video-type" onchange="updateVideoInputHint()">
+                                    <option value="youtube">YouTube Link (Watch / Share / Embed)</option>
+                                    <option value="mp4">MP4 Direct / Cloud Video URL</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="cls-video-label">YouTube Video Link</label>
+                            <input type="text" id="cls-video-url" placeholder="https://youtu.be/... ya https://www.youtube.com/watch?v=..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>PDF Notes URL (Cloudinary / Direct PDF Link)</label>
+                            <input type="url" id="cls-pdf-url" placeholder="https://res.cloudinary.com/..." required>
+                        </div>
+                        <p class="msg-box hidden" id="upload-class-msg"></p>
+                        <button type="submit" class="btn btn-primary w-100">Publish Class</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. Admin Create Mock Test -->
+        <main id="page-adm-create-test" class="page-section">
+            <div class="container">
+                <h2>Create Mock Test (MCQ Builder)</h2>
+                <div class="card mt-16">
+                    <form id="create-test-form" onsubmit="handleAdminCreateTest(event)">
+                        <div class="three-col">
+                            <div class="form-group">
+                                <label>Test Title</label>
+                                <input type="text" id="new-test-title" placeholder="e.g., Science Ch.2 Full Test" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Subject</label>
+                                <select id="new-test-subject">
+                                    <option value="Maths">Maths</option>
+                                    <option value="Science">Science</option>
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="SST">SST</option>
+                                    <option value="Mixed">Mixed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Timer (Minutes)</label>
+                                <input type="number" id="new-test-timer" min="1" max="300" value="10" required>
+                            </div>
+                        </div>
+
+                        <hr class="divider">
+                        <div class="card-top">
+                            <h3>MCQ Questions</h3>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="addMcqDraftCard()">+ Add Question</button>
+                        </div>
+
+                        <div id="mcq-builder-list" class="stack-list mt-16"></div>
+
+                        <p class="msg-box hidden" id="create-test-msg"></p>
+                        <button type="submit" class="btn btn-primary mt-20">Save Mock Test</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- 4. Admin Manage Students -->
+        <main id="page-adm-students" class="page-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Manage Students</h2>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminStudents()">Refresh</button>
+                </div>
+
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Mobile</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-students-table">
+                            <tr><td colspan="4">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- 5. Admin Results -->
+        <main id="page-adm-results" class="page-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Student Test Results & Ranks</h2>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminResults()">Refresh</button>
+                </div>
+
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>Mobile</th>
+                                <th>Test</th>
+                                <th>Score</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-results-table">
+                            <tr><td colspan="6">Loading results...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
