@@ -1,4 +1,4 @@
-const API_BASE =" https://tuition-wala-topper.onrender.com";
+const API_BASE =" https://anuruddhprajapati726-cyber.github.io/tuition-wala-topper";
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "topper@123";
 
